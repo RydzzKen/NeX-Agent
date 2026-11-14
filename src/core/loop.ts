@@ -27,6 +27,7 @@ import { ToolDeniedError, ToolInputError } from "../tools/errors.js";
 import { formatErrorMessage } from "../util/errors.js";
 import type { AccessKind } from "./io.js";
 import type { Workspace } from "../safety/workspace.js";
+import { redactSecrets } from "../safety/redact.js";
 import type { Skill } from "../memory/skills.js";
 import { modeDirective } from "../memory/system_prompt.js";
 import type { PermissionManager } from "../safety/permissions.js";
@@ -277,7 +278,7 @@ export class AgentSession {
       index: this.stepCounter + 1,
       total: this.maxSteps,
       name: "run_shell",
-      argsSummary: summary,
+      argsSummary: redactSecrets(summary),
       risk,
     };
     this.stepCounter += 1;
@@ -285,7 +286,7 @@ export class AgentSession {
     const started = Date.now();
     try {
       const result = await tool.execute(parsed.data, this.toolContext(signal));
-      const content = trimToolResult(result.content);
+      const content = redactSecrets(trimToolResult(result.content));
       this.deps.io.stepEnd(stepInfo, {
         status: result.ok === false ? "error" : "ok",
         durationMs: Date.now() - started,
@@ -295,7 +296,7 @@ export class AgentSession {
       if (result.todos) this.deps.io.todos?.(result.todos);
       this.deps.logger.info("tool.ok", {
         tool: "run_shell",
-        args: JSON.stringify({ command }),
+        args: redactSecrets(JSON.stringify({ command })),
         durationMs: Date.now() - started,
       });
       return {
@@ -311,16 +312,16 @@ export class AgentSession {
         status: denied ? "denied" : "error",
         durationMs: Date.now() - started,
         summary: denied ? "ditolak" : "error",
-        output: detail,
+        output: redactSecrets(detail),
       });
       this.deps.logger.warn(denied ? "tool.denied" : "tool.error", {
         tool: "run_shell",
-        error: message,
+        error: redactSecrets(message),
       });
       return {
         ok: false,
         denied: denied || undefined,
-        content: denied ? `Ditolak: ${detail}` : detail,
+        content: redactSecrets(denied ? `Ditolak: ${detail}` : detail),
       };
     }
   }
@@ -631,7 +632,7 @@ export class AgentSession {
     try {
       input = call.arguments.trim() === "" ? {} : JSON.parse(call.arguments);
     } catch (err) {
-      const content = `Argumen tool bukan JSON valid: ${(err as Error).message}`;
+      const content = redactSecrets(`Argumen tool bukan JSON valid: ${(err as Error).message}`);
       return {
         ...base,
         invalidJson: true,
@@ -675,7 +676,7 @@ export class AgentSession {
       index: this.stepCounter + 1,
       total: this.maxSteps,
       name: call.name,
-      argsSummary: summary,
+      argsSummary: redactSecrets(summary),
       risk,
     };
     const isControl = tool.control === true;
@@ -685,7 +686,9 @@ export class AgentSession {
 
     try {
       const result = await tool.execute(parsed.data, ctx);
-      const content = trimToolResult(result.content);
+      // Choke point tunggal: model, transkrip, dan sesi di disk hanya menerima
+      // nilai yang sudah disamarkan, apa pun tool yang menghasilkannya.
+      const content = redactSecrets(trimToolResult(result.content));
       if (!isControl) {
         this.deps.io.stepEnd(stepInfo, {
           status: result.ok === false ? "error" : "ok",
@@ -697,7 +700,7 @@ export class AgentSession {
       if (result.todos) this.deps.io.todos?.(result.todos);
       this.deps.logger.info("tool.ok", {
         tool: call.name,
-        args: call.arguments,
+        args: redactSecrets(call.arguments),
         durationMs: Date.now() - started,
       });
       return {
@@ -720,13 +723,15 @@ export class AgentSession {
       }
       this.deps.logger.warn(denied ? "tool.denied" : "tool.error", {
         tool: call.name,
-        error: message,
+        error: redactSecrets(message),
       });
-      const content = denied
-        ? `Ditolak: ${detail}`
-        : err instanceof ToolInputError
-          ? message
-          : `Error menjalankan ${call.name}: ${detail}`;
+      const content = redactSecrets(
+        denied
+          ? `Ditolak: ${detail}`
+          : err instanceof ToolInputError
+            ? message
+            : `Error menjalankan ${call.name}: ${detail}`,
+      );
       return {
         ...base,
         denied,

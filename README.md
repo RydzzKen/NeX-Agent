@@ -205,8 +205,18 @@ Anda tahu kapan agen masih mengerjakan sesuatu dan kapan sudah berhenti.
 > ke `.env`, kredensial (`.npmrc`, `.git-credentials`, `credentials.json`),
 > private key (`id_rsa`, `*.pem`, `*.key`), dan folder `.ssh`/`.aws`/`.gnupg`
 > selalu minta konfirmasi eksplisit di TTY, dan ditolak di mode non-interaktif.
-> Perintah shell yang menyentuh file itu (mis. `cat .env`) diperlakukan sama.
+> Perintah shell yang menyentuh file itu (mis. `cat .env`) diperlakukan sama,
+> termasuk perintah yang mencetak variabel lingkungan (`env`, `printenv`,
+> `set`, `export -p`) dan config berkredensial (`git config --list`,
+> `docker inspect`, `kubectl get secret`).
 > Untuk menyetujui di muka di skrip, pakai `--allow-path <file>`.
+>
+> **Nilai rahasia disamarkan.** Bahkan setelah akses diizinkan, nilai rahasia
+> diredaksi menjadi `***` oleh `core/` sebelum sampai ke model, transkrip,
+> maupun berkas sesi — baris `API_KEY=...`, token yang dikenal (`sk-…`,
+> `ghp_…`, `AIza…`, JWT), blok private key, kredensial di URL, header
+> `Authorization`, dan nilai JSON berkunci sensitif. Jadi model tidak pernah
+> menerima nilai mentah untuk diulang, dan sesi di disk tidak menyimpannya.
 
 > [!NOTE]
 > **Password `sudo` & SSH.** Bila `sudo` butuh password (tanpa TTY) atau
@@ -974,7 +984,7 @@ src/
   core/        # loop agentik, approvals, checkpoint, context, repetition
   providers/   # ModelProvider + adapter (OpenAI-compatible, Anthropic)
   tools/       # read_file, write_file, edit_file, apply_patch, list_dir, glob, grep, run_shell, web_search, web_fetch, memory, todo_write, skill, skill_write, skill_install, task
-  safety/      # workspace, permissions, classifier, policy
+  safety/      # workspace, permissions, classifier, policy, redaksi rahasia
   sessions/    # penyimpanan sesi
   usage/       # token, biaya, agregasi
   memory/      # loader AGENTS.md + skill (SKILL.md) + memori jangka panjang

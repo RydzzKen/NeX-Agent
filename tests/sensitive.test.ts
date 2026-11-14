@@ -37,6 +37,12 @@ describe("isSensitivePath", () => {
       expect(isSensitivePath(p), p).toBe(false);
     }
   });
+
+  it("mendeteksi kredensial sistem dan config lain", () => {
+    for (const p of [".envrc", ".pgpass", "secrets.toml", "/etc/shadow", "/etc/sudoers", "~/.kube/config", "cert.p8"]) {
+      expect(isSensitivePath(p), p).toBe(true);
+    }
+  });
 });
 
 describe("commandTouchesSensitive", () => {
@@ -46,9 +52,36 @@ describe("commandTouchesSensitive", () => {
     expect(commandTouchesSensitive("cp ~/.ssh/id_rsa /tmp/x")).toBe(true);
   });
 
+  it("mendeteksi upaya mengelabui dengan kutip", () => {
+    expect(commandTouchesSensitive(`cat .e''nv`)).toBe(true);
+    expect(commandTouchesSensitive(`cat .en"v"`)).toBe(true);
+    expect(commandTouchesSensitive("base64 .env")).toBe(true);
+    expect(commandTouchesSensitive(`python -c "print(open('.env').read())"`)).toBe(true);
+    expect(commandTouchesSensitive(`find . -name ".env"`)).toBe(true);
+  });
+
+  it("mendeteksi perintah yang mencetak variabel lingkungan", () => {
+    expect(commandTouchesSensitive("env")).toBe(true);
+    expect(commandTouchesSensitive("printenv GEMINI_API_KEY")).toBe(true);
+    expect(commandTouchesSensitive("export -p")).toBe(true);
+    expect(commandTouchesSensitive("set")).toBe(true);
+    expect(commandTouchesSensitive("cat /proc/self/environ")).toBe(true);
+  });
+
+  it("mendeteksi perintah yang mencetak kredensial tersimpan", () => {
+    expect(commandTouchesSensitive("git config --list")).toBe(true);
+    expect(commandTouchesSensitive("git remote -v")).toBe(true);
+    expect(commandTouchesSensitive("docker inspect app")).toBe(true);
+    expect(commandTouchesSensitive("kubectl get secret db -o yaml")).toBe(true);
+  });
+
   it("tidak menandai perintah biasa", () => {
     expect(commandTouchesSensitive("ls -la src")).toBe(false);
     expect(commandTouchesSensitive("pnpm test")).toBe(false);
+    expect(commandTouchesSensitive("git status")).toBe(false);
+    expect(commandTouchesSensitive("cross-env NODE_ENV=test vitest")).toBe(false);
+    expect(commandTouchesSensitive("npm config get registry")).toBe(false);
+    expect(commandTouchesSensitive("docker compose up -d")).toBe(false);
   });
 });
 

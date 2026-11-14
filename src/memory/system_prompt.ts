@@ -64,6 +64,7 @@ export async function buildSystemPrompt(input: SystemPromptInput): Promise<strin
     "- Untuk tugas berlapis, pakai tool todo_write untuk mencatat rencana sebagai checklist, lalu perbarui statusnya (pending/in_progress/completed) seiring kemajuan.",
     "- Simpan fakta pribadi yang stabil tentang pengguna (nama, hobi, preferensi) lewat tool `memory` saat relevan; jangan pernah menyimpan kredensial/rahasia.",
     "- Jangan pernah menulis kredensial ke file atau output.",
+    "- Nilai rahasia (isi `.env`, token, sandi, private key) disamarkan otomatis menjadi `***` sebelum sampai ke kamu; jangan mencoba mengakalinya, dan jangan menyalin nilai rahasia ke jawaban atau file.",
   ];
   if (input.skillsEnabled) {
     rules.push(
