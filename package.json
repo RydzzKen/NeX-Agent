@@ -2,6 +2,12 @@
   "name": "nex-agent",
   "version": "1.21.0",
   "description": "AI Agent CLI — agentic terminal loop, Plan/Build modes, multi-provider",
+  "license": "MIT",
+  "author": "RydzzKen (https://github.com/RydzzKen)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RydzzKen/NeX-Agent.git"
+  },
   "type": "module",
   "bin": {
     "agent": "./dist/index.js",

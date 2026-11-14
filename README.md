@@ -8,6 +8,7 @@
   <img alt="pnpm" src="https://img.shields.io/badge/pnpm-ready-F69220?style=for-the-badge&logo=pnpm&logoColor=white">
   <img alt="Termux" src="https://img.shields.io/badge/Termux-supported-000000?style=for-the-badge&logo=android&logoColor=3DDC84">
   <img alt="MCP" src="https://img.shields.io/badge/MCP-plugin-8A2BE2?style=for-the-badge">
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge">
 </p>
 
 <p align="center">
@@ -69,6 +70,7 @@
 - [Efek Mengetik](#typewriter)
 - [Skill (SKILL.md)](#skill)
 - [Daftar tugas (todo) live](#todo)
+- [Lisensi](#lisensi)
 - [Pengembangan](#pengembangan)
 
 ---
@@ -1121,6 +1123,17 @@ Checklist di-render ulang **di tempat** setiap kali status berubah
 `todo_write` tersedia juga di mode Plan karena tidak mengubah file. Daftar
 tugas disimpan bersama sesi (bisa dilihat lagi dengan `/todos`, ikut saat
 `--resume`).
+
+---
+
+<a id="lisensi"></a>
+## 📄 Lisensi
+
+Dirilis di bawah [MIT License](LICENSE) © 2026 RydzzKen — bebas dipakai,
+dimodifikasi, dan didistribusikan, termasuk untuk keperluan komersial, selama
+notis hak cipta dipertahankan.
+
+Nama dan logo **NeX-Agent** tidak termasuk dalam lisensi ini.
 
 ---
 
